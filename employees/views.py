@@ -6,9 +6,9 @@ from .models import Employee, Attendance
 import json
 import datetime
 
-# ==============================
-# 0️⃣ Admin Login
-# ==============================
+
+# Admin Login
+
 @csrf_exempt
 def admin_login(request):
     if request.method == "POST":
@@ -23,29 +23,6 @@ def admin_login(request):
         else:
             return JsonResponse({"error": "Invalid credentials"}, status=401)
 
-
-# ==============================
-# 1️⃣ Add Employee
-# ==============================
-
-# @csrf_exempt
-# def add_employee(request):
-#     # Check if admin is logged in
-#     if not request.user.is_authenticated:
-#         return JsonResponse({"error": "Authentication required"}, status=401)
-
-#     if request.method == "POST":
-#         data = json.loads(request.body)
-#         if Employee.objects.filter(employee_id=data["employee_id"]).exists():
-#             return JsonResponse({"error": "Employee ID already exists"}, status=400)
-#         emp = Employee(
-#             employee_id=data["employee_id"],
-#             full_name=data["full_name"],
-#             email=data["email"],
-#             department=data["department"]
-#         )
-#         emp.save()
-#         return JsonResponse({"message": "Employee added successfully"})
 
 @csrf_exempt
 def add_employee(request):
@@ -66,11 +43,13 @@ def add_employee(request):
         if field not in data:
             return JsonResponse({"error": f"{field} is required"}, status=400)
 
-    # ✅ MongoEngine duplicate check
+    #  MongoEngine duplicate check
+    
     if Employee.objects(employee_id=data["employee_id"]).first():
         return JsonResponse({"error": "Employee ID already exists"}, status=400)
 
-    # ✅ MongoEngine create
+    # MongoEngine create
+
     emp = Employee(
         employee_id=data["employee_id"],
         full_name=data["full_name"],
@@ -80,9 +59,9 @@ def add_employee(request):
     emp.save()
 
     return JsonResponse({"message": "Employee added successfully"}, status=201)
-# ==============================
-# 2️⃣ View All Employees
-# ==============================
+
+# View All Employees
+
 @csrf_exempt
 @login_required
 def list_employees(request):
@@ -99,9 +78,9 @@ def list_employees(request):
         return JsonResponse(data, safe=False)
 
 
-# ==============================
-# 3️⃣ Delete Employee
-# ==============================
+
+#  Delete Employee
+
 @csrf_exempt
 @login_required
 def delete_employee(request, emp_id):
@@ -113,9 +92,9 @@ def delete_employee(request, emp_id):
         return JsonResponse({"message": "Employee deleted"})
 
 
-# ==============================
-# 4️⃣ Mark Attendance
-# ==============================
+
+#  Mark Attendance
+
 @csrf_exempt
 @login_required
 def mark_attendance(request):
@@ -144,26 +123,8 @@ def mark_attendance(request):
         return JsonResponse({"message": "Attendance marked"})
 
 
-# ==============================
-# 5️⃣ View Attendance per Employee
-# ==============================
-# @csrf_exempt
-# @login_required
-# def view_attendance(request, emp_id):
-#     if request.method == "GET":
-#         emp = Employee.objects(employee_id=emp_id).first()
-#         if not emp:
-#             return JsonResponse({"error": "Employee not found"}, status=404)
 
-#         records = Attendance.objects(employee=emp).order_by("date")
-#         data = []
-#         for record in records:
-#             data.append({
-#                 "date": str(record.date),
-#                 "status": record.status
-#             })
-#         return JsonResponse(data, safe=False)
-
+# View Attendance per Employee
 
 @login_required
 def view_attendance(request, emp_id):
